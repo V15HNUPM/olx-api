@@ -9,10 +9,10 @@ import (
 )
 
 type listing struct {
-	ID          int       `json:"id"`
+	ID          string    `json:"id"`
 	Title       string    `json:"title"`
 	Description string    `json:"description"`
-	Price       int64     `json:"price"`
+	Price       string    `json:"price"`
 	City        string    `json:"city"`
 	CreatedAt   time.Time `json:"created_at"`
 }
@@ -31,7 +31,6 @@ func List(db *sql.DB) http.HandlerFunc {
 		listings := []listing{}
 		for rows.Next() {
 			var l listing
-			log.Printf("ID type: %T, Price type: %T", l.ID, l.Price)
 			if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
 				log.Printf("rows.error : %v", err)
 				http.Error(w, "internal error", http.StatusInternalServerError)
