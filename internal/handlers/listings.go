@@ -31,6 +31,7 @@ func List(db *sql.DB) http.HandlerFunc {
 		listings := []listing{}
 		for rows.Next() {
 			var l listing
+			log.Printf("ID type: %T, Price type: %T", l.ID, l.Price)
 			if err := rows.Scan(&l.ID, &l.Title, &l.Description, &l.Price, &l.City, &l.CreatedAt); err != nil {
 				log.Printf("rows.error : %v", err)
 				http.Error(w, "internal error", http.StatusInternalServerError)
