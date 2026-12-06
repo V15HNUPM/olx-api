@@ -3,12 +3,15 @@ package main
 import (
 	"fmt"
 	"log"
+	"log/slog"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/V15HNUPM/olx-api/internal/config"
 	"github.com/V15HNUPM/olx-api/internal/db"
 	"github.com/V15HNUPM/olx-api/internal/handlers"
+	"github.com/V15HNUPM/olx-api/internal/middleware"
 )
 
 func main() {
@@ -17,16 +20,22 @@ func main() {
 	if err != nil {
 		log.Fatalf("main.db.connect %v", err)
 	}
+	logHandler := slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+		AddSource: true,
+	})
+	logger := slog.New(logHandler)
+	slog.SetDefault(logger)
 	fmt.Println("database connected")
 	fmt.Println("starting olx server ...")
-	lh := handlers.NewListingHandler(db)
+	lh := handlers.NewListingHandler(db, logger)
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", handlers.Health)
 	mux.HandleFunc("GET /listings", lh.List)
 	mux.HandleFunc("DELETE /listings/{id}", lh.Delete)
+	handler := middleware.RequestId(mux)
 	srv := http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      mux,
+		Handler:      handler,
 		ReadTimeout:  time.Second * 10,
 		WriteTimeout: time.Second * 30,
 		IdleTimeout:  time.Second * 60,
