@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/V15HNUPM/olx-api/internal/httpx"
 	"github.com/V15HNUPM/olx-api/internal/middleware"
 )
 
@@ -75,7 +76,8 @@ func (lh ListingHandler) Delete(w http.ResponseWriter, r *http.Request) {
 		//log.Printf("listing.delete: %v", err)
 
 		lh.logger.Error("delete failed", "id", id, "request_id", requestId, "error", err)
-		http.Error(w, "internal error", http.StatusInternalServerError)
+		// http.Error(w, "internal error", http.StatusInternalServerError)
+		httpx.Error(w, http.StatusInternalServerError, "something went wrong", httpx.CodeInternalError)
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
