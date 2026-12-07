@@ -19,6 +19,7 @@ type errorEnvelope struct {
 type errorPayload struct {
 	Code    Code   `json:"code"`
 	Message string `json:"message"`
+	Field   string `json:"field"`
 }
 
 func Error(w http.ResponseWriter, status int, message string, code Code) {

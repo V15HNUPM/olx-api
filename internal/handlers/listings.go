@@ -3,9 +3,11 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"log"
 	"log/slog"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/V15HNUPM/olx-api/internal/httpx"
@@ -93,6 +95,12 @@ func (lh ListingHandler) Create(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "invalid body", "malformed json")
 		return
 	}
+
+	if err := req.Validate(); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error(), httpx.CodeInternalError)
+		return
+	}
+
 	row := lh.db.QueryRowContext(ctx, `INSERT INTO listings (title,description,price,city) VALUES ($1,$2,$3,$4) RETURNING id,created_at`, req.Title, req.Description, req.Price, req.City)
 	// var id string
 	var out CreateListingResponse
@@ -106,4 +114,24 @@ func (lh ListingHandler) Create(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 	_ = json.NewEncoder(w).Encode(out)
+}
+
+type ValidationError struct {
+	Field string
+	Msg   string
+}
+
+func (e *ValidationError) Error() string {
+	return fmt.Sprintf("%s: %s", e.Field, e.Msg)
+}
+
+func (req CreateListingRequest) Validate() error {
+	if strings.TrimSpace(req.Title) == "" {
+		return &ValidationError{
+			Field: "title",
+			Msg:   "must not be empty",
+		}
+
+	}
+	return nil
 }
