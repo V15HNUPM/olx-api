@@ -32,6 +32,7 @@ func main() {
 	mux.HandleFunc("GET /healthz", handlers.Health)
 	mux.HandleFunc("GET /listings", lh.List)
 	mux.HandleFunc("DELETE /listings/{id}", lh.Delete)
+	mux.HandleFunc("POST /listings", lh.Create)
 	handler := middleware.RequestId(mux)
 	srv := http.Server{
 		Addr:         ":" + cfg.Port,
